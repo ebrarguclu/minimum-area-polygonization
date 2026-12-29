@@ -1,0 +1,38 @@
+﻿============================= test session starts =============================
+platform win32 -- Python 3.14.0, pytest-9.2.0, pluggy-1.7.0 -- C:\Python314\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\user\Downloads\CS301_Project_Submission_Group49\CS301_Project_Submission_Group49\CS301_Project_Supplementary_Materials_Group49\Source_Codes
+plugins: anyio-4.14.1
+collecting ... collected 20 items
+
+test_heuristic.py::TestEquivalenceClasses::test_clustered_points PASSED  [  5%]
+test_heuristic.py::TestEquivalenceClasses::test_convex_position PASSED   [ 10%]
+test_heuristic.py::TestEquivalenceClasses::test_coordinate_extremes PASSED [ 15%]
+test_heuristic.py::TestEquivalenceClasses::test_invalid_input_too_few_points PASSED [ 20%]
+test_heuristic.py::TestEquivalenceClasses::test_one_interior_point PASSED [ 25%]
+test_heuristic.py::TestEquivalenceClasses::test_square_with_interior PASSED [ 30%]
+test_heuristic.py::TestEquivalenceClasses::test_triangle_n3 PASSED       [ 35%]
+test_heuristic.py::TestRandomOracle::test_against_bruteforce_small PASSED [ 40%]
+test_heuristic.py::TestRandomOracle::test_bruteforce_matches_exhaustive PASSED [ 45%]
+test_heuristic.py::TestRandomOracle::test_random_medium_and_large PASSED [ 50%]
+test_heuristic.py::TestMetamorphic::test_input_permutation PASSED        [ 55%]
+test_heuristic.py::TestMetamorphic::test_rotation_90 PASSED              [ 60%]
+test_heuristic.py::TestMetamorphic::test_scaling PASSED                  [ 65%]
+test_heuristic.py::TestMetamorphic::test_translation PASSED              [ 70%]
+test_heuristic.py::TestWhiteBoxRepairPhase::test_forced_repair_from_hull PASSED [ 75%]
+test_heuristic.py::TestWhiteBoxRepairPhase::test_insert_nearest_edge PASSED [ 80%]
+test_heuristic.py::TestWhiteBoxRepairPhase::test_natural_stuck_instances PASSED [ 85%]
+test_heuristic.py::TestWhiteBoxRepairPhase::test_partial_carving_then_repair PASSED [ 90%]
+test_heuristic.py::TestWhiteBoxRepairPhase::test_trace_each_step_removes_its_triangle PASSED [ 95%]
+test_heuristic.py::TestWhiteBoxRepairPhase::test_untangle_removes_crossings PASSED [100%]
+
+============================== warnings summary ===============================
+..\..\..\..\..\AppData\Roaming\Python\Python314\site-packages\anyio\pytest_plugin.py:14
+  C:\Users\user\AppData\Roaming\Python\Python314\site-packages\anyio\pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================= 20 passed, 1 warning in 15.13s ========================
