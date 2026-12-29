@@ -27,31 +27,31 @@ import numpy as np
 from geometry import collinear_offenders
 
 
-def generate_instance(n, coord_max=10**6, seed=None):
-    if n < 3:
+def generate_instance(n, coord_max=10**6, seed=None):  # ← RASTGELE ÖRNEK ÜRETİCİ (deneylerdeki bütün noktalar buradan)
+    if n < 3:  # ← en az 3 nokta
         raise ValueError("MAP needs at least 3 points")
     if coord_max < 2 * n:
         raise ValueError("grid too small for n points in general position")
-    rng = np.random.default_rng(seed)
-    P = rng.integers(0, coord_max + 1, size=(n, 2), dtype=np.int64)
-    while True:
+    rng = np.random.default_rng(seed)  # ← seed'li rastgele sayı üreteci: aynı seed → aynı noktalar
+    P = rng.integers(0, coord_max + 1, size=(n, 2), dtype=np.int64)  # ← n noktayı UNIFORM rastgele çek, [0, 10⁶] × [0, 10⁶]
+    while True:  # ← sorun kalmayana kadar tekrarla
         # step 2: duplicates
         seen = {}
         dups = []
-        for i, (x, y) in enumerate(P):
+        for i, (x, y) in enumerate(P):  # ← aynı yere düşen noktaları bul
             key = (int(x), int(y))
             if key in seen:
                 dups.append(i)
             else:
                 seen[key] = i
         if dups:
-            P[dups] = rng.integers(0, coord_max + 1, size=(len(dups), 2), dtype=np.int64)
+            P[dups] = rng.integers(0, coord_max + 1, size=(len(dups), 2), dtype=np.int64)  # ← aynı yere düşenleri YENİDEN ÇEK
             continue
         # step 3: collinear triples
-        bad = sorted(collinear_offenders(P))
-        if not bad:
-            return P
-        P[bad] = rng.integers(0, coord_max + 1, size=(len(bad), 2), dtype=np.int64)
+        bad = sorted(collinear_offenders(P))  # ← aynı doğruya düşen üçlüleri bul
+        if not bad:  # ← sorun yoksa
+            return P  # ← bitti, noktaları döndür
+        P[bad] = rng.integers(0, coord_max + 1, size=(len(bad), 2), dtype=np.int64)  # ← sorunlu noktaları YENİDEN ÇEK
 
 
 def save_instance(P, path):

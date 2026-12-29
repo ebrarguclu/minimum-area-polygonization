@@ -30,10 +30,10 @@ from heuristic import greedy_carving
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..",
                    "Experiment_Results", "quality")
-SMALL_N = list(range(4, 14))
-INSTANCES = 50
-LARGE_N = [20, 50, 100, 200, 500, 1000, 2000]
-LARGE_INSTANCES = 20
+SMALL_N = list(range(4, 14))  # ← küçük n: 4..13
+INSTANCES = 50  # ← her küçük n için 50 örnek
+LARGE_N = [20, 50, 100, 200, 500, 1000, 2000]  # ← büyük n: 20..2000
+LARGE_INSTANCES = 20  # ← her büyük n için 20 örnek
 
 
 def ci90(v):
@@ -44,7 +44,7 @@ def ci90(v):
     return a, stats.t.ppf(0.95, len(v) - 1) * v.std(ddof=1) / np.sqrt(len(v))
 
 
-def part_a():
+def part_a():  # ← KÜÇÜK n: GMTC / OPT oranı
     raw = open(os.path.join(OUT, "quality_small_raw.csv"), "w", newline="")
     rw = csv.writer(raw)
     rw.writerow(["n", "seed", "opt_area", "gmtc_area", "star_area",
@@ -54,24 +54,24 @@ def part_a():
     for n in SMALL_N:
         rg, rs, tb, opt_hits, stuck = [], [], [], 0, 0
         for i in range(INSTANCES):
-            seed = 5_000_000 + 100 * n + i
+            seed = 5_000_000 + 100 * n + i  # ← tekrar üretilebilir seed
             P = generate_instance(n, seed=seed)
             t0 = time.perf_counter()
-            o_opt, a_opt, st_bf = brute_force_map(P, return_stats=True)
+            o_opt, a_opt, st_bf = brute_force_map(P, return_stats=True)  # ← OPT (brute force) + süresi
             tb.append(time.perf_counter() - t0)
-            o_h, st = greedy_carving(P, return_stats=True)
-            o_s = star_polygon(P)
-            assert is_simple_polygon(P, o_h) and is_simple_polygon(P, o_s)
+            o_h, st = greedy_carving(P, return_stats=True)  # ← GMTC
+            o_s = star_polygon(P)  # ← STAR
+            assert is_simple_polygon(P, o_h) and is_simple_polygon(P, o_s)  # ← ikisi de geçerli mi?
             a_h, a_s = twice_area(P, o_h), twice_area(P, o_s)
-            assert a_h >= a_opt and a_s >= a_opt
-            rg.append(a_h / a_opt)
-            rs.append(a_s / a_opt)
-            opt_hits += (a_h == a_opt)
+            assert a_h >= a_opt and a_s >= a_opt  # ← ikisi de ≥ OPT mi?
+            rg.append(a_h / a_opt)  # ← oran = GMTC / OPT
+            rs.append(a_s / a_opt)  # ← oran = STAR / OPT
+            opt_hits += (a_h == a_opt)  # ← optimumu buldu mu?
             stuck += st["stuck"]
             rw.writerow([n, seed, a_opt / 2, a_h / 2, a_s / 2, a_h / a_opt,
                          a_s / a_opt, f"{tb[-1]:.5f}",
                          st_bf["simple_polygons"], int(st["stuck"])])
-        mg, bg = ci90(rg)
+        mg, bg = ci90(rg)  # ← ortalama + %90 hata payı
         ms, bs = ci90(rs)
         mt, bt = ci90(tb)
         row = dict(n=n, instances=INSTANCES, ratio_mean=mg, ratio_ci_b=bg,
@@ -89,7 +89,7 @@ def part_a():
     return summ
 
 
-def part_b():
+def part_b():  # ← BÜYÜK n: alan / hull alanı (OPT bilinmiyor)
     summ = []
     raw = open(os.path.join(OUT, "quality_large_raw.csv"), "w", newline="")
     rw = csv.writer(raw)
@@ -100,12 +100,12 @@ def part_b():
         for i in range(LARGE_INSTANCES):
             seed = 6_000_000 + 1000 * n + i
             P = generate_instance(n, seed=seed)
-            hull = twice_area(P, convex_hull(P))
+            hull = twice_area(P, convex_hull(P))  # ← hull alanı (en büyük olası alan)
             o_h, st = greedy_carving(P, return_stats=True)
             a_h = twice_area(P, o_h)
             a_s = twice_area(P, star_polygon(P))
-            gh.append(a_h / hull)
-            sh.append(a_s / hull)
+            gh.append(a_h / hull)  # ← GMTC / hull
+            sh.append(a_s / hull)  # ← STAR / hull
             stuck += st["stuck"]
             rw.writerow([n, seed, hull / 2, a_h / 2, a_s / 2, a_h / hull,
                          a_s / hull, int(st["stuck"])])

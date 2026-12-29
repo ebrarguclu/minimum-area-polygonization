@@ -28,18 +28,18 @@ from heuristic import greedy_carving
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..",
                    "Experiment_Results", "performance")
-SIZES = [10, 20, 50, 100, 200, 500, 1000, 2000, 3000, 4000]
-MIN_RUNS = {n: (30 if n <= 1000 else 20) for n in SIZES}
-MAX_RUNS = 200
-CONF = 0.90
+SIZES = [10, 20, 50, 100, 200, 500, 1000, 2000, 3000, 4000]  # ← 10 farklı boyut
+MIN_RUNS = {n: (30 if n <= 1000 else 20) for n in SIZES}  # ← en az 30 ölçüm (n > 1000 için 20)
+MAX_RUNS = 200  # ← en fazla 200 ölçüm
+CONF = 0.90  # ← %90 güven
 
 
-def ci(values):
+def ci(values):  # ← GÜVEN ARALIĞI
     v = np.asarray(values, dtype=float)
-    a = v.mean()
-    s = v.std(ddof=1)
-    t = stats.t.ppf(1 - (1 - CONF) / 2, len(v) - 1)
-    b = t * s / np.sqrt(len(v))
+    a = v.mean()  # ← a = ortalama
+    s = v.std(ddof=1)  # ← s = standart sapma
+    t = stats.t.ppf(1 - (1 - CONF) / 2, len(v) - 1)  # ← t = Student t tablosu değeri
+    b = t * s / np.sqrt(len(v))  # ← b = hata payı = t·s/√m
     return a, s, b
 
 
@@ -50,25 +50,25 @@ def main(sizes):
     rw.writerow(["n", "run", "seed", "seconds", "hull_size", "carved",
                  "stuck", "left_at_stuck", "flips"])
     summary = []
-    for n in sizes:
+    for n in sizes:  # ← her boyut için
         times = []
         stuck = 0
         run = 0
-        while True:
-            seed = 1_000_000 * 7 + n * 1000 + run
-            P = generate_instance(n, seed=seed)
-            t0 = time.perf_counter()
-            order, st = greedy_carving(P, return_stats=True)
-            dt = time.perf_counter() - t0
+        while True:  # ← ölçüm döngüsü
+            seed = 1_000_000 * 7 + n * 1000 + run  # ← her ölçümde yeni seed → YENİ nokta kümesi
+            P = generate_instance(n, seed=seed)  # ← noktaları üret (süreye DAHİL DEĞİL)
+            t0 = time.perf_counter()  # ← kronometre başla
+            order, st = greedy_carving(P, return_stats=True)  # ← SADECE GMTC ölçülüyor
+            dt = time.perf_counter() - t0  # ← kronometre dur
             times.append(dt)
             stuck += st["stuck"]
             rw.writerow([n, run, seed, f"{dt:.6f}", st["hull_size"],
                          st["carved"], int(st["stuck"]), st["left_at_stuck"],
                          st["flips"]])
             run += 1
-            if run >= MIN_RUNS[n]:
+            if run >= MIN_RUNS[n]:  # ← minimum ölçüm yapıldıysa
                 a, s, b = ci(times)
-                if b / a < 0.1 or run >= MAX_RUNS:
+                if b / a < 0.1 or run >= MAX_RUNS:  # ← KURAL: b/a < 0.1 (hata payı < %10) → dur
                     break
         raw.flush()
         a, s, b = ci(times)
@@ -86,9 +86,9 @@ def main(sizes):
     make_fit_and_plots(summary)
 
 
-def fit(ns, ts):
-    x, y = np.log10(ns), np.log10(ts)
-    slope, intercept, r, _, se = stats.linregress(x, y)
+def fit(ns, ts):  # ← LOG-LOG DOĞRU UYDURMA
+    x, y = np.log10(ns), np.log10(ts)  # ← log10 n ve log10 süre
+    slope, intercept, r, _, se = stats.linregress(x, y)  # ← en küçük kareler: eğim = üs, r² = uyum
     return dict(slope=slope, intercept=intercept, r2=r * r, slope_se=se,
                 n_min=int(min(ns)), n_max=int(max(ns)))
 
@@ -102,9 +102,9 @@ def make_fit_and_plots(summary):
     ts = np.array([r["mean_s"] for r in summary])
     lo = np.array([r["ci_low"] for r in summary])
     hi = np.array([r["ci_high"] for r in summary])
-    fits = {"all_sizes": fit(ns, ts)}
+    fits = {"all_sizes": fit(ns, ts)}  # ← tüm boyutlarla (eğim 1.74)
     big = ns >= 200
-    fits["n_ge_200"] = fit(ns[big], ts[big])
+    fits["n_ge_200"] = fit(ns[big], ts[big])  # ← n ≥ 200 ile (ASIL SONUÇ: eğim 1.90, R² 0.999)
     with open(os.path.join(OUT, "performance_fit.json"), "w") as f:
         json.dump(fits, f, indent=2)
 
